@@ -1,0 +1,235 @@
+<main class="page">
+  <section class="form-shell" aria-label="KCBF Life Membership Form">
+    @if (isSubmittedSuccessfully) {
+      <div class="success-screen" role="status" aria-live="polite">
+        <h1>Thank you!</h1>
+        <p class="success-text">Your KCBF Life Membership form has been submitted successfully.</p>
+        <button class="submit-btn" type="button" (click)="startNewResponse()">Submit another response</button>
+      </div>
+    } @else {
+      <h1>KCBF - Life Membership Form</h1>
+
+      <form class="kcbf-form" #kcbfForm="ngForm" (ngSubmit)="onSubmit(kcbfForm)">
+        <label class="field">
+          <span class="label">Name<span class="required">*</span></span>
+          <input
+            type="text"
+            name="name"
+            #nameModel="ngModel"
+            [(ngModel)]="formData.name"
+            placeholder="Your answer"
+            minlength="2"
+            required
+          />
+          @if ((nameModel.touched || kcbfForm.submitted) && nameModel.invalid) {
+            <small class="field-error">Please enter at least 2 characters.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Ekda<span class="required">*</span></span>
+          <select name="ekda" #ekdaModel="ngModel" [(ngModel)]="formData.ekda" required>
+            <option value="" disabled>Your answer</option>
+            @for (option of ekdaOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+          @if ((ekdaModel.touched || kcbfForm.submitted) && ekdaModel.invalid) {
+            <small class="field-error">Please select membership type.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Email<span class="required">*</span></span>
+          <input
+            type="email"
+            name="email"
+            #emailModel="ngModel"
+            [(ngModel)]="formData.email"
+            placeholder="Your answer"
+            [pattern]="emailPattern"
+            required
+          />
+          @if ((emailModel.touched || kcbfForm.submitted) && emailModel.invalid) {
+            <small class="field-error">Please enter a valid email address.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">WhatsApp Number<span class="required">*</span></span>
+          <input
+            type="tel"
+            name="whatsapp"
+            #whatsappModel="ngModel"
+            [(ngModel)]="formData.whatsapp"
+            placeholder="10-digit number"
+            inputmode="numeric"
+            minlength="10"
+            maxlength="10"
+            [pattern]="whatsappPattern"
+            (input)="onWhatsappInput($event)"
+            required
+          />
+          @if ((whatsappModel.touched || kcbfForm.submitted) && whatsappModel.invalid) {
+            <small class="field-error">Phone number must be exactly 10 digits.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Date of Birth<span class="required">*</span></span>
+          <input type="date" name="dob" #dobModel="ngModel" [(ngModel)]="formData.dob" required />
+          @if ((dobModel.touched || kcbfForm.submitted) && dobModel.invalid) {
+            <small class="field-error">Please select your date of birth.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Company Name<span class="required">*</span></span>
+          <input
+            type="text"
+            name="companyName"
+            #companyNameModel="ngModel"
+            [(ngModel)]="formData.companyName"
+            placeholder="Your answer"
+            minlength="2"
+            required
+          />
+          @if ((companyNameModel.touched || kcbfForm.submitted) && companyNameModel.invalid) {
+            <small class="field-error">Please enter a valid company name.</small>
+          }
+        </label>
+
+        <fieldset class="group-field">
+          <legend class="label">Industry<span class="required">*</span></legend>
+          <p class="hint">(Select as many as you like)</p>
+          <div class="checklist">
+            @for (industry of industries; track industry) {
+              <label class="check-item">
+                <input
+                  type="checkbox"
+                  [checked]="isItemSelected(selectedIndustries, industry)"
+                  (change)="onIndustryToggle(industry, $event)"
+                />
+                <span>{{ industry }}</span>
+              </label>
+            }
+          </div>
+          @if ((kcbfForm.submitted || submitError) && selectedIndustries.length === 0) {
+            <small class="field-error">Please select at least one industry.</small>
+          }
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Brief Profile / Description of Business<span class="required">*</span></span>
+          <textarea
+            name="businessProfile"
+            #businessProfileModel="ngModel"
+            [(ngModel)]="formData.businessProfile"
+            placeholder="Your answer"
+            rows="3"
+            minlength="10"
+            required
+          ></textarea>
+          @if ((businessProfileModel.touched || kcbfForm.submitted) && businessProfileModel.invalid) {
+            <small class="field-error">Please enter at least 10 characters.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Working Since(Year For Eg. 2016)<span class="required">*</span></span>
+          <input
+            type="number"
+            name="workingSince"
+            #workingSinceModel="ngModel"
+            [(ngModel)]="formData.workingSince"
+            placeholder="Your answer"
+            [min]="yearMin"
+            [max]="yearMax"
+            required
+          />
+          @if ((workingSinceModel.touched || kcbfForm.submitted) && workingSinceModel.invalid) {
+            <small class="field-error">Please enter a year between {{ yearMin }} and {{ yearMax }}.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Upload your Photo<span class="required">*</span></span>
+          <div class="upload-control">
+            <input id="photoUpload" class="file-input" type="file" accept="image/*" (change)="onPhotoSelected($event)" />
+            <label for="photoUpload" class="upload-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 3.99a1 1 0 0 1-1.4 0l-4-3.99a1 1 0 0 1 1.4-1.42L11 12.59V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z" />
+              </svg>
+              <span>Upload</span>
+            </label>
+          </div>
+          @if (photoPreviewUrl) {
+            <div class="upload-preview-row">
+              <div class="upload-preview-meta">
+                <img class="upload-preview-thumb" [src]="photoPreviewUrl" alt="Selected photo preview" />
+                <span class="upload-preview-name">{{ photoFileName }}</span>
+              </div>
+              <button class="upload-delete-btn" type="button" (click)="removePhoto()" aria-label="Remove uploaded photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M9 3a1 1 0 0 0-1 1v1H5a1 1 0 1 0 0 2h1v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7h1a1 1 0 1 0 0-2h-3V4a1 1 0 0 0-1-1H9Zm1 2h4v1h-4V5Zm-2 4a1 1 0 1 1 2 0v8a1 1 0 1 1-2 0V9Zm6-1a1 1 0 0 0-1 1v8a1 1 0 1 0 2 0V9a1 1 0 0 0-1-1Z" />
+                </svg>
+              </button>
+            </div>
+          }
+          @if ((kcbfForm.submitted || submitError) && !selectedPhotoFile) {
+            <small class="field-error">Please upload a photo before submitting.</small>
+          }
+          <small class="hint-inline">Size limit: 5 MB. File limit: 10.</small>
+        </label>
+
+        <fieldset class="group-field">
+          <legend class="label">Areas of Interest<span class="required">*</span></legend>
+          <p class="hint">(Select as many as you like)</p>
+          <div class="checklist">
+            @for (interest of interests; track interest) {
+              <label class="check-item">
+                <input
+                  type="checkbox"
+                  [checked]="isItemSelected(selectedInterests, interest)"
+                  (change)="onInterestToggle(interest, $event)"
+                />
+                <span>{{ interest }}</span>
+              </label>
+            }
+          </div>
+          @if ((kcbfForm.submitted || submitError) && selectedInterests.length === 0) {
+            <small class="field-error">Please select at least one area of interest.</small>
+          }
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Linkedin Profile (if any)</span>
+          <input type="url" name="linkedinUrl" #linkedinModel="ngModel" [(ngModel)]="formData.linkedinUrl" placeholder="Your answer" />
+          @if ((linkedinModel.touched || kcbfForm.submitted) && linkedinModel.invalid) {
+            <small class="field-error">Please enter a valid URL.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span class="label">Website / Online Store (if any)</span>
+          <input type="url" name="websiteUrl" #websiteModel="ngModel" [(ngModel)]="formData.websiteUrl" placeholder="Your answer" />
+          @if ((websiteModel.touched || kcbfForm.submitted) && websiteModel.invalid) {
+            <small class="field-error">Please enter a valid URL.</small>
+          }
+        </label>
+
+        @if (submitMessage) {
+          <p class="status-message success">{{ submitMessage }}</p>
+        }
+
+        @if (submitError) {
+          <p class="status-message error">{{ submitError }}</p>
+        }
+
+        <button type="submit" class="submit-btn" [disabled]="isSubmitting || !canSubmit()">
+          {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+        </button>
+      </form>
+    }
+  </section>
+</main>
